@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>AI Teacher — Personal Study Assistant</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<!-- Header -->
+		<header class="site-header">
+			<div class="container header-inner">
+				<a href="#" class="brand" aria-label="AI Teacher Home">
+					<span class="brand-icon" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+							<path d="M6 12v5c3 3 9 3 12 0v-5" />
+						</svg>
+					</span>
+					<span class="brand-name">AI Teacher</span>
+				</a>
+
+				<nav class="header-nav" aria-label="Primary Navigation">
+					<a href="#upload-section" class="nav-link">Upload</a>
+					<a href="#ask-section" class="nav-link">Ask</a>
+					<span
+						id="backend-status"
+						class="status-pill status-checking"
+						title="Backend connection status"
+					>
+						Checking API...
+					</span>
+				</nav>
+			</div>
+		</header>
+
+		<main class="container main-content">
+			<!-- Dashboard / Welcome Section -->
+			<section
+				class="card welcome-card"
+				aria-labelledby="welcome-heading"
+			>
+				<div class="welcome-top">
+					<div>
+						<h1 id="welcome-heading">
+							Your Personal Study Assistant
+						</h1>
+						<p class="subtitle">
+							Upload your textbook or lecture notes in PDF format,
+							ask exam-focused questions, and get answers grounded
+							directly in your study material with exact page
+							references.
+						</p>
+					</div>
+					<div
+						id="pdf-status-badge"
+						class="doc-status doc-status-empty"
+						aria-live="polite"
+					>
+						<span class="doc-dot" aria-hidden="true"></span>
+						<span id="pdf-status-text">No PDF uploaded yet</span>
+					</div>
+				</div>
+			</section>
+
+			<!-- PDF Upload Section -->
+			<section
+				id="upload-section"
+				class="card"
+				aria-labelledby="upload-heading"
+			>
+				<div class="section-header">
+					<h2 id="upload-heading">1. Upload Study Material</h2>
+					<p class="section-desc">
+						Select or drag and drop a PDF file to index it for
+						questions.
+					</p>
+				</div>
+
+				<div
+					id="drop-zone"
+					class="drop-zone"
+					role="button"
+					tabindex="0"
+					aria-label="Upload PDF file by clicking or dragging and dropping"
+				>
+					<input
+						type="file"
+						id="pdf-input"
+						class="file-input"
+						accept="application/pdf,.pdf"
+					/>
+					<div class="drop-zone-icon" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path
+								d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+							/>
+							<polyline points="14 2 14 8 20 8" />
+							<path d="M12 18v-6" />
+							<path d="M9 15l3-3 3 3" />
+						</svg>
+					</div>
+					<p class="drop-zone-title">Drag &amp; drop your PDF here</p>
+					<p class="drop-zone-subtitle">
+						or tap to browse from your device (PDF only)
+					</p>
+				</div>
+
+				<!-- Selected File Details -->
+				<div
+					id="file-preview"
+					class="file-preview hidden"
+					aria-live="polite"
+				>
+					<div class="file-info">
+						<span class="file-name" id="selected-file-name"></span>
+						<span class="file-size" id="selected-file-size"></span>
+					</div>
+					<button
+						type="button"
+						id="upload-btn"
+						class="btn btn-primary"
+					>
+						<span id="upload-btn-text">Upload PDF</span>
+						<span
+							id="upload-spinner"
+							class="spinner hidden"
+							aria-hidden="true"
+						></span>
+					</button>
+				</div>
+
+				<!-- Upload Feedback Message -->
+				<div
+					id="upload-feedback"
+					class="feedback hidden"
+					role="status"
+					aria-live="polite"
+				></div>
+			</section>
+
+			<!-- Ask Questions Section -->
+			<section
+				id="ask-section"
+				class="card"
+				aria-labelledby="ask-heading"
+			>
+				<div class="section-header">
+					<h2 id="ask-heading">2. Ask a Question</h2>
+					<p id="ask-helper-text" class="section-desc">
+						Upload a PDF above to unlock question answering.
+					</p>
+				</div>
+
+				<form id="ask-form" class="ask-form" novalidate>
+					<label for="question-input" class="sr-only"
+						>Enter your study question</label
+					>
+					<input
+						type="text"
+						id="question-input"
+						class="question-input"
+						placeholder="e.g., What are expert systems?"
+						autocomplete="off"
+						disabled
+					/>
+					<button
+						type="submit"
+						id="ask-btn"
+						class="btn btn-primary"
+						disabled
+					>
+						<span id="ask-btn-text">Ask</span>
+						<span
+							id="ask-spinner"
+							class="spinner hidden"
+							aria-hidden="true"
+						></span>
+					</button>
+				</form>
+
+				<!-- Ask Loading / Error Feedback -->
+				<div
+					id="ask-feedback"
+					class="feedback hidden"
+					role="status"
+					aria-live="polite"
+				></div>
+			</section>
+
+			<!-- Answer Section -->
+			<section
+				id="answer-section"
+				class="card answer-card hidden"
+				aria-labelledby="answer-heading"
+				aria-live="polite"
+			>
+				<div class="answer-header">
+					<h2 id="answer-heading">Answer</h2>
+					<span
+						id="source-page-badge"
+						class="page-badge hidden"
+					></span>
+				</div>
+
+				<div class="asked-question-box">
+					<span class="label-tag">Question</span>
+					<p id="displayed-question" class="displayed-question"></p>
+				</div>
+
+				<div class="answer-body-box">
+					<span class="label-tag">From Your PDF</span>
+					<p id="displayed-answer" class="displayed-answer"></p>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="container">
+				<p>AI Teacher &mdash; Exam Preparation Assistant</p>
+			</div>
+		</footer>
+		<!-- Markdown Renderer -->
+		<script
+			defer
+			src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"
+		></script>
+
+		<!-- HTML Sanitizer -->
+		<script
+			defer
+			src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"
+		></script>
+
+		<!-- KaTeX Math Renderer -->
+		<link
+			rel="stylesheet"
+			href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css"
+		/>
+		<script
+			defer
+			src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"
+		></script>
+		<script
+			defer
+			src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"
+		></script>
+
+		<!-- Application Script (must also use defer) -->
+		<script defer src="script.js"></script>
+	</body>
+</html>

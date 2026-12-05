@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.pdf
+build/
+dist/
+*.egg-info/
+p.py
+# Local Python wheels and build artifacts
+wheels/
+wheelhouse/
